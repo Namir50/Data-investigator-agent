@@ -1,5 +1,9 @@
 from src.data_quality.validator import validate_age
-from src.data_quality.validator import validate_income,  analyze_column_types, detect_suspicious_numeric_values, validate_dataset, validate_missing_values
+from src.data_quality.validator import (
+    validate_income,  analyze_column_types, 
+    detect_suspicious_numeric_values, validate_dataset, 
+    validate_missing_values, get_numeric_columns)
+
 import pandas as pd
 
 def test_validate_age_flags_invalid_age():
@@ -162,3 +166,26 @@ def test_validators_handle_mixed_data_types():
 
     assert len(suspicious_issues) == 2
     assert len(missing_issues) == 2
+
+def test_get_numeric_columns():
+    df = pd.DataFrame({
+        "age": [22, 25, 30, 35],
+        "income": [30000, 45000, 50000, 60000],
+        "name": ["John", "Alex", "Sam", "David"],
+        "city": ["Mumbai", "Delhi", "Pune", "Bangalore"]
+    })
+
+    result = get_numeric_columns(df)
+
+    assert result == ["age", "income"]
+
+def test_get_numeric_columns_with_mixed_data():
+    df = pd.DataFrame({
+        "age": [22, 25, "unknown", 35],
+        "income": [30000, 45000, 50000, 60000],
+        "name": ["John", "Alex", "Sam", "David"]
+    })
+
+    result = get_numeric_columns(df)
+
+    assert result == ["age", "income"]

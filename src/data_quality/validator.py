@@ -192,8 +192,9 @@ def execute_rule(series: pd.Series, rule: dict) -> pd.Series:
     elif rule_type == "positive":
         return numeric_series <= 0
 
-    else:
-        raise ValueError(f"Unsupported rule type: {rule_type}")
+    elif rule_type == "length":
+        lengths = series.astype("string").str.len()
+        return lengths.notna() & (lengths != rule["value"])      
 
 
 def validate_with_rules(df: pd.DataFrame, validation_rules: dict) -> list[dict]:
